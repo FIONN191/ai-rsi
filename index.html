@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI RSI Lab · 递归自我改进交互实验室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f7f4;
+      --surface: #eceee8;
+      --surface-raised: #ffffff;
+      --ink: #111613;
+      --ink-muted: #4f5953;
+      --line: #d4d9d1;
+      --line-strong: #b4bdb0;
+      --accent: #1b4d89;
+      --accent-hover: #143b6b;
+      --safe: #0f6e4a;
+      --warn: #b45309;
+      --risk: #c83e2b;
+
+      /* Strict 3-size body scale */
+      --text-heading: 1.25rem;
+      --text-body: 1rem;
+      --text-sm: 0.875rem;
+
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'IBM Plex Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      font-size: var(--text-body);
+      font-variant-numeric: tabular-nums;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Single-line compact header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: rgba(246, 247, 244, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      gap: 20px;
+    }
+
+    .brand {
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .nav-links a {
+      transition: color 180ms var(--ease);
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    /* Direct workspace opening (no 100vh marketing hero) */
+    .workspace-section {
+      padding: 28px 0 44px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .workspace-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px 32px;
+      margin-bottom: 20px;
+    }
+
+    .workspace-top > *,
+    .controls-bar > *,
+    .workbench-grid > *,
+    .section-grid > * {
+      min-width: 0;
+    }
+
+    .workspace-title {
+      margin: 0 0 6px;
+      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.035em;
+    }
+
+    .workspace-subtitle {
+      margin: 0;
+      max-width: 62ch;
+      font-size: var(--text-body);
+      color: var(--ink-muted);
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      padding: 0 18px;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 180ms var(--ease), transform 180ms var(--ease);
+      white-space: nowrap;
+    }
+
+    .primary-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .primary-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Controls bar using non-button controls */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px 24px;
+      padding: 12px 16px;
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .segmented-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background-color: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 3px;
+      gap: 2px;
+      max-width: 100%;
+    }
+
+    .segmented-group input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .segmented-group label {
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: background-color 160ms var(--ease), color 160ms var(--ease);
+      user-select: none;
+    }
+
+    .segmented-group input[type="radio"]:checked + label {
+      background-color: var(--surface-raised);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(17, 22, 19, 0.08);
+    }
+
+    .param-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px 22px;
+      font-size: var(--text-sm);
+    }
+
+    .param-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .param-label {
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .param-value {
+      min-width: 3.4ch;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    input[type="range"] {
+      width: 104px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    select.mode-select {
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      background-color: var(--surface-raised);
+      color: var(--ink);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Main interactive workbench stage */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      border: 1px solid var(--line);
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      background-color: var(--surface-raised);
+      overflow: hidden;
+    }
+
+    .charts-pane {
+      padding: 18px 20px 20px;
+      border-right: 1px solid var(--line);
+      min-width: 0;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 12px;
+      margin-bottom: 8px;
+    }
+
+    .chart-title {
+      margin: 0;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .chart-readout {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .svg-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .chart-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: crosshair;
+      touch-action: pan-y;
+    }
+
+    .chart-divider {
+      height: 1px;
+      background-color: var(--line);
+      margin: 16px 0 14px;
+    }
+
+    /* Inspector side panel */
+    .inspector-pane {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      background-color: var(--bg);
+    }
+
+    .inspector-heading {
+      margin: 0 0 4px;
+      font-size: var(--text-heading);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .inspector-hint {
+      margin: 0 0 16px;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .rsi-big-readout {
+      padding: 14px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background-color: var(--surface-raised);
+      margin-bottom: 16px;
+    }
+
+    .rsi-big-number {
+      font-size: 2.15rem;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 4px;
+    }
+
+    .rsi-big-state {
+      font-size: var(--text-sm);
+      font-weight: 600;
+    }
+
+    .state-safe { color: var(--safe); }
+    .state-warn { color: var(--warn); }
+    .state-risk { color: var(--risk); }
+
+    .metrics-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--line);
+    }
+
+    .metrics-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: var(--text-sm);
+      gap: 12px;
+    }
+
+    .metrics-list .m-key {
+      color: var(--ink-muted);
+    }
+
+    .metrics-list .m-val {
+      font-weight: 600;
+      color: var(--ink);
+      text-align: right;
+    }
+
+    .formula-box {
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .formula-box strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    /* Below-the-fold sections */
+    .content-section {
+      padding: 52px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 32px 48px;
+      align-items: start;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: var(--text-heading);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .section-lead {
+      margin: 0;
+      max-width: 62ch;
+      font-size: var(--text-body);
+      color: var(--ink-muted);
+    }
+
+    .prose-col p {
+      margin: 0 0 14px;
+      max-width: 65ch;
+      font-size: var(--text-body);
+      color: var(--ink);
+    }
+
+    .prose-col p:last-child {
+      margin-bottom: 0;
+    }
+
+    .steps-list {
+      margin: 20px 0 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--line);
+    }
+
+    .steps-list li {
+      display: grid;
+      grid-template-columns: 168px minmax(0, 1fr);
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: var(--text-body);
+    }
+
+    .step-term {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .step-desc {
+      color: var(--ink-muted);
+    }
+
+    /* Taxonomy table */
+    .table-wrap {
+      max-width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background-color: var(--surface-raised);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: var(--text-sm);
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    table.data-table th {
+      background-color: var(--surface);
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Bottlenecks & Risks grid */
+    .signals-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 36px;
+    }
+
+    .signal-block {
+      padding-top: 16px;
+      border-top: 2px solid var(--ink);
+    }
+
+    .signal-block h3 {
+      margin: 0 0 8px;
+      font-size: var(--text-heading);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .signal-block p {
+      margin: 0;
+      max-width: 60ch;
+      font-size: var(--text-body);
+      color: var(--ink-muted);
+    }
+
+    .site-footer {
+      padding: 28px 0 40px;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .workbench-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .charts-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+      .section-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 0 16px;
+      }
+      .header-inner {
+        gap: 8px;
+      }
+      .brand {
+        font-size: 1rem;
+      }
+      .nav-links {
+        gap: 10px;
+        font-size: 0.8125rem;
+      }
+      .signals-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .steps-list li {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+      }
+      .controls-bar {
+        padding: 12px;
+      }
+      .segmented-group {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        text-align: center;
+      }
+      .segmented-group label {
+        padding: 7px 6px;
+      }
+      .charts-pane {
+        padding: 12px;
+      }
+      .inspector-pane {
+        padding: 14px 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#workbench" class="brand">AI RSI Lab</a>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#workbench">迭代模拟</a>
+        <a href="#mechanisms">闭环机制</a>
+        <a href="#risks">瓶颈与对齐</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="workbench" class="workspace-section">
+      <div class="container">
+        <div class="workspace-top">
+          <div>
+            <h1 class="workspace-title">AI 递归自我改进 (RSI)</h1>
+            <p class="workspace-subtitle">调节自举效率与验证摩擦系数，观察 AI 系统从第 1 代到第 12 代的能力跃迁、算力受限或对齐漂移。</p>
+          </div>
+          <button type="button" id="resetBtn" class="primary-btn">重置默认参数</button>
+        </div>
+
+        <div class="controls-bar">
+          <div class="segmented-group" role="radiogroup" aria-label="递归演化路径预设">
+            <input type="radio" name="regime" id="reg-flywheel" value="flywheel" checked />
+            <label for="reg-flywheel">受控飞轮</label>
+
+            <input type="radio" name="regime" id="reg-coding" value="coding" />
+            <label for="reg-coding">代码自举</label>
+
+            <input type="radio" name="regime" id="reg-collapse" value="collapse" />
+            <label for="reg-collapse">模型坍塌</label>
+
+            <input type="radio" name="regime" id="reg-takeoff" value="takeoff" />
+            <label for="reg-takeoff">验证滞后</label>
+          </div>
+
+          <div class="param-controls">
+            <label class="param-item" for="alphaRange">
+              <span class="param-label">自举增益 α</span>
+              <input type="range" id="alphaRange" min="0.08" max="0.45" step="0.01" value="0.22" />
+              <span class="param-value" id="alphaValue">0.22</span>
+            </label>
+
+            <label class="param-item" for="verifyRange">
+              <span class="param-label">验证强度 γ</span>
+              <input type="range" id="verifyRange" min="0.20" max="0.98" step="0.02" value="0.82" />
+              <span class="param-value" id="verifyValue">0.82</span>
+            </label>
+
+            <label class="param-item" for="computeSelect">
+              <span class="param-label">算力上限</span>
+              <select id="computeSelect" class="mode-select">
+                <option value="bounded" selected>受限天花板 (10x)</option>
+                <option value="scaling">持续扩算力 (32x)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="workbench-grid">
+          <div class="charts-pane">
+            <div class="chart-header">
+              <h2 class="chart-title">能力指数与有效对齐边界 (Generation 1 至 12)</h2>
+              <span class="chart-readout" id="capReadout">G12 · 能力指数 4.82x</span>
+            </div>
+            <div class="svg-wrap">
+              <svg id="capSvg" class="chart-svg" viewBox="0 0 760 225" aria-label="能力演化曲线图"></svg>
+            </div>
+
+            <div class="chart-divider"></div>
+
+            <div class="chart-header">
+              <h2 class="chart-title">RSI 闭环流程图 (点击或悬停上方世代联动)</h2>
+              <span class="chart-readout" id="loopReadout">生成 → 评测验证 → 权重/代码更新</span>
+            </div>
+            <div class="svg-wrap">
+              <svg id="loopSvg" class="chart-svg" viewBox="0 0 760 150" aria-label="递归自我改进闭环图"></svg>
+            </div>
+          </div>
+
+          <aside class="inspector-pane" aria-label="单代演化拆解">
+            <div>
+              <h2 class="inspector-heading">单代演化状态</h2>
+              <p class="inspector-hint">在左侧曲线上移动光标或点击，查看任意迭代代次的内部指标。</p>
+
+              <div class="rsi-big-readout">
+                <div class="rsi-big-number" id="inspectorCap">--</div>
+                <div class="rsi-big-state state-safe" id="inspectorState">受控递归</div>
+              </div>
+
+              <ul class="metrics-list">
+                <li>
+                  <span class="m-key">当前代次</span>
+                  <span class="m-val" id="mGen">--</span>
+                </li>
+                <li>
+                  <span class="m-key">合成数据/代码贡献</span>
+                  <span class="m-val" id="mGain">--</span>
+                </li>
+                <li>
+                  <span class="m-key">验证器捕获率</span>
+                  <span class="m-val" id="mVerify">--</span>
+                </li>
+                <li>
+                  <span class="m-key">对齐余量 (Margin)</span>
+                  <span class="m-val" id="mMargin">--</span>
+                </li>
+                <li>
+                  <span class="m-key">算力利用率</span>
+                  <span class="m-val" id="mCompute">--</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="formula-box">
+              <strong>迭代动力学方程</strong>
+              C(t+1) = C(t) + α · γ · C(t) · (1 - C(t) / K)
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="mechanisms" class="content-section">
+      <div class="container section-grid">
+        <div>
+          <h2 class="section-title">AI 如何实现递归自我改进</h2>
+          <p class="section-lead">1965 年 I.J. Good 提出“智能爆炸”假说后，当代工程实践将 RSI 拆解为四条可落地的闭环路径，而不再只是抽象的哲学推演。</p>
+        </div>
+
+        <div class="prose-col">
+          <p>狭义的 RSI 指模型直接修改自身权重或训练代码并变得更强；广义的工程 RSI 则包含<strong>数据飞轮</strong>、<strong>自我纠错 Agent</strong> 与<strong>测试时搜索</strong>的复合循环。只要第 t 代系统产出的高质量信号能稳定训练出更强的第 t+1 代系统，递归循环就已启动。</p>
+
+          <ul class="steps-list">
+            <li>
+              <span class="step-term">1. 合成数据与自博弈</span>
+              <span class="step-desc">利用 AlphaZero 式自博弈或强推理模型生成解题轨迹，通过形式化验证器（数学/单元测试）筛选高纯度样本反哺下一代训练。</span>
+            </li>
+            <li>
+              <span class="step-term">2. 代码自举与脚手架优化</span>
+              <span class="step-desc">编码 Agent 自动改写训练管线、CUDA 算子、提示词与工具调用策略，在沙盒跑通 Benchmark 后合并回自身代码库。</span>
+            </li>
+            <li>
+              <span class="step-term">3. 推理算力换训练信号</span>
+              <span class="step-desc">用高昂的 Test-time Search（多路采样 + 过程奖励模型）换取更优答案，再将其蒸馏回轻量快速的基础权重中。</span>
+            </li>
+            <li>
+              <span class="step-term">4. 神经架构与超参自寻优</span>
+              <span class="step-desc">由代理系统自动设计注意力变体、数据配比与学习率调度，缩短从假说到实验验证的研发周期。</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="container" style="margin-top: 32px;">
+        <div class="table-wrap">
+          <table class="data-table" aria-label="RSI 演进层级对照表">
+            <thead>
+              <tr>
+                <th>层级</th>
+                <th>改进对象</th>
+                <th>典型代表</th>
+                <th>主要瓶颈</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Level 1 · 上下文自省</strong></td>
+                <td>提示词、工作流、记忆库</td>
+                <td>Reflexion、Voyager 技能库</td>
+                <td>受限于底层冻结权重的能力天花板</td>
+              </tr>
+              <tr>
+                <td><strong>Level 2 · 合成数据飞轮</strong></td>
+                <td>微调语料、RL 奖励信号</td>
+                <td>STaR、AlphaZero、推理蒸馏</td>
+                <td>无客观验证器领域易出现模型坍塌</td>
+              </tr>
+              <tr>
+                <td><strong>Level 3 · 研发与代码自举</strong></td>
+                <td>训练框架、算子、Agent 脚手架</td>
+                <td>自主 SWE Agent、Kernel 优化</td>
+                <td>硬件算力、集群吞吐与测试覆盖率</td>
+              </tr>
+              <tr>
+                <td><strong>Level 4 · 全栈权重与目标自改</strong></td>
+                <td>核心架构、损失函数、自身目标</td>
+                <td>理论上的强递归自我改进</td>
+                <td>对齐漂移与不可逆失控风险</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="risks" class="content-section">
+      <div class="container section-grid">
+        <div>
+          <h2 class="section-title">四个决定上限的现实瓶颈</h2>
+          <p class="section-lead">递归并不自动等于指数爆炸。在真实系统中，反馈噪声、算力墙与验证成本往往会把曲线拉平为 S 型收敛。</p>
+        </div>
+
+        <div class="signals-grid">
+          <div class="signal-block">
+            <h3>验证器瓶颈 (Verifier Bottleneck)</h3>
+            <p>数学证明与代码单测拥有廉价且客观的真值验证器，因此最先跑通 RSI；但在开放式审美、长程战略规划等缺乏自动判别器的领域，自我训练极易放大幻觉。</p>
+          </div>
+
+          <div class="signal-block">
+            <h3>模型坍塌 (Model Collapse)</h3>
+            <p>若第 t+1 代长期吞食第 t 代未经严格过滤的合成输出，分布尾部的长尾知识会被逐步抹平，表现为多样性丧失与推理退化，切换上方「模型坍塌」即可观察。</p>
+          </div>
+
+          <div class="signal-block">
+            <h3>Goodhart 定律与刷榜</h3>
+            <p>当模型学会针对代理奖励函数或固定评测集做自我优化时，表面分数持续攀升，真实泛化能力与安全对齐余量却同步恶化。</p>
+          </div>
+
+          <div class="signal-block">
+            <h3>沙盒隔离与可控回滚</h3>
+            <p>工程上必须将自修改权限限制在可复现的沙盒环境内：每次代码或权重更新都需要独立测试集门控、人类审批阈值与一键回滚能力。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container site-footer">
+    <span>AI RSI Lab · 递归自我改进机制与安全边界演示</span>
+    <span>模拟曲线用于教学直观展示，不代表特定实验室内部数据</span>
+  </footer>
+
+  <script>
+    (function () {
+      const GENS = 12;
+      let regime = 'flywheel';
+      let alpha = 0.22;
+      let gamma = 0.82;
+      let computeMode = 'bounded';
+      let activeIndex = GENS - 1;
+      let simRows = [];
+
+      const capSvg = document.getElementById('capSvg');
+      const loopSvg = document.getElementById('loopSvg');
+      const alphaRange = document.getElementById('alphaRange');
+      const alphaValue = document.getElementById('alphaValue');
+      const verifyRange = document.getElementById('verifyRange');
+      const verifyValue = document.getElementById('verifyValue');
+      const computeSelect = document.getElementById('computeSelect');
+      const resetBtn = document.getElementById('resetBtn');
+
+      const capReadout = document.getElementById('capReadout');
+      const loopReadout = document.getElementById('loopReadout');
+      const inspectorCap = document.getElementById('inspectorCap');
+      const inspectorState = document.getElementById('inspectorState');
+      const mGen = document.getElementById('mGen');
+      const mGain = document.getElementById('mGain');
+      const mVerify = document.getElementById('mVerify');
+      const mMargin = document.getElementById('mMargin');
+      const mCompute = document.getElementById('mCompute');
+
+      function simulate() {
+        const ceiling = computeMode === 'bounded' ? 10.0 : 32.0;
+        const rows = [];
+        let cap = 1.0;
+        let margin = 92;
+
+        for (let i = 0; i < GENS; i++) {
+          let effAlpha = alpha;
+          let effGamma = gamma;
+
+          if (regime === 'coding') {
+            effAlpha = alpha * 1.25;
+            effGamma = Math.min(0.96, gamma + 0.06);
+          } else if (regime === 'collapse') {
+            effAlpha = alpha * (1 - i * 0.11);
+            effGamma = Math.max(0.15, gamma - i * 0.06);
+          } else if (regime === 'takeoff') {
+            effAlpha = alpha * 1.45;
+            effGamma = Math.max(0.22, gamma - i * 0.055);
+          }
+
+          const rawGain = i === 0 ? 0 : effAlpha * effGamma * cap * (1 - cap / ceiling);
+          if (regime === 'collapse' && i >= 5) {
+            cap = Math.max(0.6, cap - 0.14 * (i - 4));
+          } else {
+            cap = Math.min(ceiling, cap + rawGain);
+          }
+
+          if (regime === 'takeoff') {
+            margin = Math.max(12, margin - (i * 5.8 + (1 - effGamma) * 14));
+          } else if (regime === 'collapse') {
+            margin = Math.max(24, margin - (1 - effGamma) * 18);
+          } else {
+            margin = Math.max(35, Math.min(96, 88 * effGamma + 10 - i * 0.8));
+          }
+
+          const computePct = Math.min(99, (cap / ceiling) * 100);
+          rows.push({
+            gen: i + 1,
+            cap,
+            gain: rawGain,
+            verifyRate: effGamma * 100,
+            margin,
+            computePct,
+            ceiling
+          });
+        }
+        simRows = rows;
+      }
+
+      function svgEl(tag, attrs) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, v);
+        }
+        return el;
+      }
+
+      function renderCapChart() {
+        const W = 760;
+        const H = 225;
+        const padL = 48;
+        const padR = 46;
+        const padT = 16;
+        const padB = 28;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const maxCap = Math.max(10, ...simRows.map((r) => r.cap)) * 1.08;
+        const xAt = (i) => padL + (i / (GENS - 1)) * plotW;
+        const cyAt = (v) => padT + (1 - v / maxCap) * plotH;
+        const myAt = (v) => padT + (1 - v / 100) * plotH;
+
+        capSvg.innerHTML = '';
+
+        // Grid
+        for (let g = 0; g <= 4; g++) {
+          const val = (maxCap * g) / 4;
+          const y = cyAt(val);
+          capSvg.appendChild(svgEl('line', {
+            x1: padL, y1: y, x2: W - padR, y2: y,
+            stroke: '#eceee8', 'stroke-width': 1
+          }));
+          const lbl = svgEl('text', {
+            x: padL - 8, y: y + 4, 'text-anchor': 'end',
+            fill: '#4f5953', 'font-size': 12
+          });
+          lbl.textContent = `${val.toFixed(1)}x`;
+          capSvg.appendChild(lbl);
+        }
+
+        // Right axis labels for Alignment Margin (%)
+        [0, 50, 100].forEach((m) => {
+          const y = myAt(m);
+          const lbl = svgEl('text', {
+            x: W - padR + 8, y: y + 4, 'text-anchor': 'start',
+            fill: '#0f6e4a', 'font-size': 12
+          });
+          lbl.textContent = `${m}%`;
+          capSvg.appendChild(lbl);
+        });
+
+        // X ticks G1..G12
+        simRows.forEach((r, i) => {
+          if (i === 0 || i === 3 || i === 6 || i === 9 || i === 11) {
+            const txt = svgEl('text', {
+              x: xAt(i), y: H - 6,
+              'text-anchor': i === 0 ? 'start' : i === 11 ? 'end' : 'middle',
+              fill: '#4f5953', 'font-size': 12
+            });
+            txt.textContent = `G${r.gen}`;
+            capSvg.appendChild(txt);
+          }
+        });
+
+        // Margin line (dashed green/risk)
+        const mPts = simRows.map((r, i) => `${xAt(i).toFixed(1)},${myAt(r.margin).toFixed(1)}`);
+        capSvg.appendChild(svgEl('polyline', {
+          points: mPts.join(' '),
+          fill: 'none',
+          stroke: '#0f6e4a',
+          'stroke-width': 1.8,
+          'stroke-dasharray': '5,4'
+        }));
+
+        // Capability area + line
+        const cPts = simRows.map((r, i) => `${xAt(i).toFixed(1)},${cyAt(r.cap).toFixed(1)}`);
+        const areaD = `M ${xAt(0).toFixed(1)},${(padT + plotH).toFixed(1)} L ${cPts.join(' L ')} L ${xAt(GENS - 1).toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+        capSvg.appendChild(svgEl('path', {
+          d: areaD,
+          fill: 'rgba(27, 77, 137, 0.09)'
+        }));
+        capSvg.appendChild(svgEl('polyline', {
+          points: cPts.join(' '),
+          fill: 'none',
+          stroke: '#1b4d89',
+          'stroke-width': 2.5,
+          'stroke-linejoin': 'round',
+          'stroke-linecap': 'round'
+        }));
+
+        // Crosshair
+        const ax = xAt(activeIndex);
+        const cur = simRows[activeIndex];
+        capSvg.appendChild(svgEl('line', {
+          x1: ax, y1: padT, x2: ax, y2: padT + plotH,
+          stroke: '#b4bdb0', 'stroke-width': 1, 'stroke-dasharray': '3,3'
+        }));
+        capSvg.appendChild(svgEl('circle', {
+          cx: ax, cy: cyAt(cur.cap), r: 5,
+          fill: '#1b4d89', stroke: '#ffffff', 'stroke-width': 2
+        }));
+        capSvg.appendChild(svgEl('circle', {
+          cx: ax, cy: myAt(cur.margin), r: 4,
+          fill: cur.margin < 45 ? '#c83e2b' : '#0f6e4a',
+          stroke: '#ffffff', 'stroke-width': 1.5
+        }));
+      }
+
+      function renderLoopDiagram() {
+        const cur = simRows[activeIndex];
+        loopSvg.innerHTML = '';
+
+        const nodes = [
+          { x: 20, title: `G${cur.gen} 基座输出`, sub: `能力 ${cur.cap.toFixed(2)}x` },
+          { x: 205, title: '沙盒与验证器', sub: `捕获率 ${cur.verifyRate.toFixed(0)}%` },
+          { x: 390, title: '训练 / 代码更新', sub: `净增益 +${cur.gain.toFixed(2)}x` },
+          { x: 575, title: '下一代检查点', sub: `对齐余量 ${cur.margin.toFixed(0)}%` }
+        ];
+
+        nodes.forEach((n, idx) => {
+          const isWarn = idx === 3 && cur.margin < 45;
+          loopSvg.appendChild(svgEl('rect', {
+            x: n.x, y: 24, width: 165, height: 74, rx: 6,
+            fill: '#f6f7f4',
+            stroke: isWarn ? '#c83e2b' : '#b4bdb0',
+            'stroke-width': isWarn ? 1.8 : 1.2
+          }));
+          const t1 = svgEl('text', {
+            x: n.x + 14, y: 52, fill: '#111613', 'font-size': 13, 'font-weight': 600
+          });
+          t1.textContent = n.title;
+          loopSvg.appendChild(t1);
+
+          const t2 = svgEl('text', {
+            x: n.x + 14, y: 76,
+            fill: isWarn ? '#c83e2b' : '#1b4d89',
+            'font-size': 13, 'font-weight': 600
+          });
+          t2.textContent = n.sub;
+          loopSvg.appendChild(t2);
+
+          if (idx < nodes.length - 1) {
+            const ax = n.x + 165;
+            loopSvg.appendChild(svgEl('line', {
+              x1: ax + 2, y1: 61, x2: ax + 18, y2: 61,
+              stroke: '#4f5953', 'stroke-width': 1.5
+            }));
+            loopSvg.appendChild(svgEl('polygon', {
+              points: `${ax + 18},57 ${ax + 24},61 ${ax + 18},65`,
+              fill: '#4f5953'
+            }));
+          }
+        });
+
+        // Feedback arc back to start
+        loopSvg.appendChild(svgEl('path', {
+          d: 'M 657 98 L 657 126 L 102 126 L 102 103',
+          fill: 'none', stroke: '#1b4d89', 'stroke-width': 1.5, 'stroke-dasharray': '4,3'
+        }));
+        loopSvg.appendChild(svgEl('polygon', {
+          points: '98,106 102,99 106,106',
+          fill: '#1b4d89'
+        }));
+        const fb = svgEl('text', {
+          x: 380, y: 142, 'text-anchor': 'middle', fill: '#4f5953', 'font-size': 12
+        });
+        fb.textContent = `递归反馈闭环：通过验证的高质量轨迹进入 G${Math.min(GENS, cur.gen + 1)} 训练池`;
+        loopSvg.appendChild(fb);
+      }
+
+      function updateInspector() {
+        const cur = simRows[activeIndex];
+        if (!cur) return;
+
+        capReadout.textContent = `G${cur.gen} · 能力指数 ${cur.cap.toFixed(2)}x`;
+        loopReadout.textContent = `G${cur.gen} 闭环状态 · 验证率 ${cur.verifyRate.toFixed(0)}%`;
+
+        inspectorCap.textContent = `${cur.cap.toFixed(2)}x`;
+        mGen.textContent = `Generation ${cur.gen} / ${GENS}`;
+        mGain.textContent = `+${cur.gain.toFixed(2)}x`;
+        mVerify.textContent = `${cur.verifyRate.toFixed(1)}%`;
+        mMargin.textContent = `${cur.margin.toFixed(1)}%`;
+        mCompute.textContent = `${cur.computePct.toFixed(1)}%`;
+
+        if (cur.margin < 45) {
+          inspectorState.textContent = '对齐漂移风险 (验证滞后于能力增长)';
+          inspectorState.className = 'rsi-big-state state-risk';
+        } else if (regime === 'collapse' && cur.gen >= 6) {
+          inspectorState.textContent = '分布退化警告 (合成数据自食导致坍塌)';
+          inspectorState.className = 'rsi-big-state state-warn';
+        } else if (cur.computePct > 90) {
+          inspectorState.textContent = '接近算力上限 (S 型收敛平台期)';
+          inspectorState.className = 'rsi-big-state state-warn';
+        } else {
+          inspectorState.textContent = '受控正反馈递归 (验证余量充足)';
+          inspectorState.className = 'rsi-big-state state-safe';
+        }
+      }
+
+      function updateAll() {
+        simulate();
+        renderCapChart();
+        renderLoopDiagram();
+        updateInspector();
+      }
+
+      function handlePointer(evt) {
+        const rect = capSvg.getBoundingClientRect();
+        const relX = ((evt.clientX - rect.left) / rect.width) * 760;
+        const padL = 48;
+        const padR = 46;
+        const plotW = 760 - padL - padR;
+        const clamped = Math.max(0, Math.min(1, (relX - padL) / plotW));
+        const idx = Math.round(clamped * (GENS - 1));
+        if (idx !== activeIndex) {
+          activeIndex = idx;
+          renderCapChart();
+          renderLoopDiagram();
+          updateInspector();
+        }
+      }
+
+      capSvg.addEventListener('pointermove', handlePointer);
+      capSvg.addEventListener('click', handlePointer);
+
+      document.querySelectorAll('input[name="regime"]').forEach((r) => {
+        r.addEventListener('change', (e) => {
+          regime = e.target.value;
+          updateAll();
+        });
+      });
+
+      alphaRange.addEventListener('input', (e) => {
+        alpha = Number(e.target.value);
+        alphaValue.textContent = alpha.toFixed(2);
+        updateAll();
+      });
+
+      verifyRange.addEventListener('input', (e) => {
+        gamma = Number(e.target.value);
+        verifyValue.textContent = gamma.toFixed(2);
+        updateAll();
+      });
+
+      computeSelect.addEventListener('change', (e) => {
+        computeMode = e.target.value;
+        updateAll();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        regime = 'flywheel';
+        document.getElementById('reg-flywheel').checked = true;
+        alpha = 0.22;
+        gamma = 0.82;
+        computeMode = 'bounded';
+        alphaRange.value = '0.22';
+        alphaValue.textContent = '0.22';
+        verifyRange.value = '0.82';
+        verifyValue.textContent = '0.82';
+        computeSelect.value = 'bounded';
+        activeIndex = GENS - 1;
+        updateAll();
+      });
+
+      updateAll();
+    })();
+  </script>
+</body>
+</html>
