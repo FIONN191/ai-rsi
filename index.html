@@ -3,30 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI RSI Lab · 递归自我改进交互实验室</title>
+  <title>AI RSI · 3D Recursive Self-Improvement Manifold</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f6f7f4;
-      --surface: #eceee8;
-      --surface-raised: #ffffff;
-      --ink: #111613;
-      --ink-muted: #4f5953;
-      --line: #d4d9d1;
-      --line-strong: #b4bdb0;
-      --accent: #1b4d89;
-      --accent-hover: #143b6b;
-      --safe: #0f6e4a;
-      --warn: #b45309;
-      --risk: #c83e2b;
-
-      /* Strict 3-size body scale */
+      --bg: #05070b;
+      --panel: rgba(10, 14, 22, 0.72);
+      --panel-border: rgba(226, 232, 240, 0.14);
+      --ink: #eef2f6;
+      --ink-muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #f59e0b;
+      --safe: #34d399;
+      --risk: #f87171;
       --text-heading: 1.25rem;
       --text-body: 1rem;
       --text-sm: 0.875rem;
-
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -34,180 +28,156 @@
       box-sizing: border-box;
     }
 
-    html {
-      scroll-behavior: smooth;
-      background-color: var(--bg);
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
       color: var(--ink);
       font-family: 'IBM Plex Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
       font-size: 16px;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-      max-width: 100%;
-      overflow-x: hidden;
-    }
-
-    body {
-      margin: 0;
-      font-size: var(--text-body);
       font-variant-numeric: tabular-nums;
-      max-width: 100%;
-      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    a {
-      color: inherit;
-      text-decoration: none;
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 45%, #0d1526 0%, #05070b 70%);
     }
 
-    button, input, select {
-      font-family: inherit;
-      font-size: inherit;
-    }
-
-    .container {
+    canvas {
+      display: block;
       width: 100%;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 0 24px;
+      height: 100%;
+      outline: none;
     }
 
-    /* Single-line compact header */
-    .site-header {
-      position: sticky;
+    /* Top floating bar */
+    .hud-top {
+      position: fixed;
       top: 0;
-      z-index: 20;
-      background-color: rgba(246, 247, 244, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .header-inner {
+      left: 0;
+      right: 0;
+      z-index: 10;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 56px;
-      gap: 20px;
+      padding: 18px 28px;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(5, 7, 11, 0.78) 0%, rgba(5, 7, 11, 0) 100%);
     }
 
-    .brand {
-      font-size: 1.125rem;
+    .hud-top > * {
+      pointer-events: auto;
+    }
+
+    .brand-block h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.2vw, 1.65rem);
       font-weight: 700;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      font-size: var(--text-sm);
-      color: var(--ink-muted);
-      white-space: nowrap;
-    }
-
-    .nav-links a {
-      transition: color 180ms var(--ease);
-    }
-
-    .nav-links a:hover {
+      letter-spacing: -0.025em;
       color: var(--ink);
     }
 
-    /* Direct workspace opening (no 100vh marketing hero) */
-    .workspace-section {
-      padding: 28px 0 44px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .workspace-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px 32px;
-      margin-bottom: 20px;
-    }
-
-    .workspace-top > *,
-    .controls-bar > *,
-    .workbench-grid > *,
-    .section-grid > * {
-      min-width: 0;
-    }
-
-    .workspace-title {
-      margin: 0 0 6px;
-      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
-      font-weight: 700;
-      line-height: 1.1;
-      letter-spacing: -0.035em;
-    }
-
-    .workspace-subtitle {
-      margin: 0;
-      max-width: 62ch;
-      font-size: var(--text-body);
+    .brand-block p {
+      margin: 2px 0 0;
+      font-size: var(--text-sm);
       color: var(--ink-muted);
     }
 
-    .primary-btn {
-      display: inline-flex;
+    .top-actions {
+      display: flex;
       align-items: center;
-      justify-content: center;
-      height: 40px;
-      padding: 0 18px;
-      border: 1px solid var(--accent);
-      border-radius: 6px;
-      background-color: var(--accent);
-      color: #ffffff;
+      gap: 12px;
+    }
+
+    .glass-btn {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 8px;
+      border: 1px solid var(--panel-border);
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--ink);
+      font-family: inherit;
       font-size: var(--text-sm);
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
-      transition: background-color 180ms var(--ease), transform 180ms var(--ease);
+      transition: border-color 180ms var(--ease), background-color 180ms var(--ease), transform 180ms var(--ease);
       white-space: nowrap;
     }
 
-    .primary-btn:hover {
-      background-color: var(--accent-hover);
+    .glass-btn:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(15, 23, 42, 0.86);
     }
 
-    .primary-btn:active {
+    .glass-btn:active {
       transform: translateY(1px);
     }
 
-    /* Controls bar using non-button controls */
-    .controls-bar {
+    .primary-cta {
+      border-color: rgba(56, 189, 248, 0.6);
+      background: rgba(14, 116, 144, 0.35);
+      color: #e0f2fe;
+      font-weight: 600;
+    }
+
+    .primary-cta:hover {
+      background: rgba(14, 116, 144, 0.55);
+      border-color: var(--accent);
+    }
+
+    /* Left floating control deck */
+    .hud-left {
+      position: fixed;
+      top: 92px;
+      left: 28px;
+      z-index: 10;
+      width: 316px;
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid var(--panel-border);
+      background: var(--panel);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px 24px;
-      padding: 12px 16px;
-      background-color: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 8px 8px 0 0;
+      flex-direction: column;
+      gap: 16px;
     }
 
-    .segmented-group {
-      display: inline-flex;
-      flex-wrap: wrap;
-      background-color: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      padding: 3px;
-      gap: 2px;
-      max-width: 100%;
+    .deck-title {
+      margin: 0;
+      font-size: var(--text-heading);
+      font-weight: 600;
+      letter-spacing: -0.02em;
     }
 
-    .segmented-group input[type="radio"] {
+    .regime-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      padding: 4px;
+      border-radius: 8px;
+      background: rgba(2, 6, 14, 0.55);
+      border: 1px solid rgba(226, 232, 240, 0.08);
+    }
+
+    .regime-grid input[type="radio"] {
       position: absolute;
       opacity: 0;
       pointer-events: none;
     }
 
-    .segmented-group label {
-      padding: 6px 12px;
-      border-radius: 4px;
+    .regime-grid label {
+      padding: 8px 6px;
+      border-radius: 6px;
+      text-align: center;
       font-size: var(--text-sm);
       font-weight: 500;
       color: var(--ink-muted);
@@ -216,979 +186,912 @@
       user-select: none;
     }
 
-    .segmented-group input[type="radio"]:checked + label {
-      background-color: var(--surface-raised);
-      color: var(--ink);
+    .regime-grid input[type="radio"]:checked + label {
+      background: rgba(56, 189, 248, 0.16);
+      color: #f0f9ff;
       font-weight: 600;
-      box-shadow: 0 1px 2px rgba(17, 22, 19, 0.08);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.4);
     }
 
-    .param-controls {
+    .slider-row {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 16px 22px;
       font-size: var(--text-sm);
     }
 
-    .param-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .param-label {
+    .slider-head span:first-child {
       color: var(--ink-muted);
-      font-weight: 500;
     }
 
-    .param-value {
-      min-width: 3.4ch;
+    .slider-head span:last-child {
       font-weight: 600;
       color: var(--ink);
     }
 
     input[type="range"] {
-      width: 104px;
+      width: 100%;
       accent-color: var(--accent);
       cursor: pointer;
     }
 
-    select.mode-select {
-      height: 32px;
+    select.hud-select {
+      width: 100%;
+      height: 36px;
       padding: 0 10px;
-      border: 1px solid var(--line-strong);
-      border-radius: 5px;
-      background-color: var(--surface-raised);
+      border-radius: 7px;
+      border: 1px solid var(--panel-border);
+      background: rgba(2, 6, 14, 0.7);
       color: var(--ink);
+      font-family: inherit;
       font-size: var(--text-sm);
-      font-weight: 500;
       cursor: pointer;
     }
 
-    /* Main interactive workbench stage */
-    .workbench-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 310px;
-      border: 1px solid var(--line);
-      border-top: none;
-      border-radius: 0 0 8px 8px;
-      background-color: var(--surface-raised);
-      overflow: hidden;
-    }
-
-    .charts-pane {
-      padding: 18px 20px 20px;
-      border-right: 1px solid var(--line);
-      min-width: 0;
-    }
-
-    .chart-header {
+    /* Right floating telemetry */
+    .hud-right {
+      position: fixed;
+      top: 92px;
+      right: 28px;
+      z-index: 10;
+      width: 296px;
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid var(--panel-border);
+      background: var(--panel);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 4px 12px;
-      margin-bottom: 8px;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    .chart-title {
-      margin: 0;
-      font-size: var(--text-sm);
-      font-weight: 600;
+    .telemetry-main {
+      padding: 14px;
+      border-radius: 8px;
+      background: rgba(2, 6, 14, 0.55);
+      border: 1px solid rgba(226, 232, 240, 0.08);
+    }
+
+    .telemetry-val {
+      font-size: 2.25rem;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
       color: var(--ink);
     }
 
-    .chart-readout {
-      font-size: var(--text-sm);
-      color: var(--ink-muted);
-    }
-
-    .svg-wrap {
-      position: relative;
-      width: 100%;
-    }
-
-    .chart-svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      cursor: crosshair;
-      touch-action: pan-y;
-    }
-
-    .chart-divider {
-      height: 1px;
-      background-color: var(--line);
-      margin: 16px 0 14px;
-    }
-
-    /* Inspector side panel */
-    .inspector-pane {
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 18px;
-      background-color: var(--bg);
-    }
-
-    .inspector-heading {
-      margin: 0 0 4px;
-      font-size: var(--text-heading);
-      font-weight: 600;
-      letter-spacing: -0.02em;
-    }
-
-    .inspector-hint {
-      margin: 0 0 16px;
-      font-size: var(--text-sm);
-      color: var(--ink-muted);
-    }
-
-    .rsi-big-readout {
-      padding: 14px 16px;
-      border-radius: 6px;
-      border: 1px solid var(--line);
-      background-color: var(--surface-raised);
-      margin-bottom: 16px;
-    }
-
-    .rsi-big-number {
-      font-size: 2.15rem;
-      font-weight: 700;
-      line-height: 1.1;
-      letter-spacing: -0.03em;
-      margin-bottom: 4px;
-    }
-
-    .rsi-big-state {
+    .telemetry-status {
+      margin-top: 6px;
       font-size: var(--text-sm);
       font-weight: 600;
     }
 
-    .state-safe { color: var(--safe); }
-    .state-warn { color: var(--warn); }
-    .state-risk { color: var(--risk); }
+    .st-safe { color: var(--safe); }
+    .st-warn { color: var(--gold); }
+    .st-risk { color: var(--risk); }
 
-    .metrics-list {
+    .kv-list {
       margin: 0;
       padding: 0;
       list-style: none;
-      border-top: 1px solid var(--line);
     }
 
-    .metrics-list li {
+    .kv-list li {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 9px 0;
-      border-bottom: 1px solid var(--line);
-      font-size: var(--text-sm);
-      gap: 12px;
-    }
-
-    .metrics-list .m-key {
-      color: var(--ink-muted);
-    }
-
-    .metrics-list .m-val {
-      font-weight: 600;
-      color: var(--ink);
-      text-align: right;
-    }
-
-    .formula-box {
-      padding-top: 12px;
-      border-top: 1px solid var(--line);
-      font-size: var(--text-sm);
-      color: var(--ink-muted);
-    }
-
-    .formula-box strong {
-      display: block;
-      color: var(--ink);
-      margin-bottom: 4px;
-    }
-
-    /* Below-the-fold sections */
-    .content-section {
-      padding: 52px 0;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .section-grid {
-      display: grid;
-      grid-template-columns: 320px minmax(0, 1fr);
-      gap: 32px 48px;
-      align-items: start;
-    }
-
-    .section-title {
-      margin: 0 0 10px;
-      font-size: var(--text-heading);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.25;
-    }
-
-    .section-lead {
-      margin: 0;
-      max-width: 62ch;
-      font-size: var(--text-body);
-      color: var(--ink-muted);
-    }
-
-    .prose-col p {
-      margin: 0 0 14px;
-      max-width: 65ch;
-      font-size: var(--text-body);
-      color: var(--ink);
-    }
-
-    .prose-col p:last-child {
-      margin-bottom: 0;
-    }
-
-    .steps-list {
-      margin: 20px 0 0;
-      padding: 0;
-      list-style: none;
-      border-top: 1px solid var(--line);
-    }
-
-    .steps-list li {
-      display: grid;
-      grid-template-columns: 168px minmax(0, 1fr);
-      gap: 16px;
-      padding: 14px 0;
-      border-bottom: 1px solid var(--line);
-      font-size: var(--text-body);
-    }
-
-    .step-term {
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .step-desc {
-      color: var(--ink-muted);
-    }
-
-    /* Taxonomy table */
-    .table-wrap {
-      max-width: 100%;
-      overflow-x: auto;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      background-color: var(--surface-raised);
-    }
-
-    table.data-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(226, 232, 240, 0.09);
       font-size: var(--text-sm);
     }
 
-    table.data-table th,
-    table.data-table td {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--line);
-      vertical-align: top;
-    }
-
-    table.data-table th {
-      background-color: var(--surface);
-      font-weight: 600;
-      color: var(--ink);
-      white-space: nowrap;
-    }
-
-    table.data-table tr:last-child td {
+    .kv-list li:last-child {
       border-bottom: none;
     }
 
-    /* Bottlenecks & Risks grid */
-    .signals-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px 36px;
+    .kv-k {
+      color: var(--ink-muted);
     }
 
-    .signal-block {
-      padding-top: 16px;
-      border-top: 2px solid var(--ink);
-    }
-
-    .signal-block h3 {
-      margin: 0 0 8px;
-      font-size: var(--text-heading);
+    .kv-v {
       font-weight: 600;
-      letter-spacing: -0.015em;
+      color: var(--ink);
     }
 
-    .signal-block p {
-      margin: 0;
-      max-width: 60ch;
-      font-size: var(--text-body);
-      color: var(--ink-muted);
-    }
-
-    .site-footer {
-      padding: 28px 0 40px;
-      font-size: var(--text-sm);
-      color: var(--ink-muted);
+    .legend-row {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
       gap: 12px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(226, 232, 240, 0.09);
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
     }
 
-    @media (max-width: 960px) {
-      .workbench-grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
-      .charts-pane {
-        border-right: none;
-        border-bottom: 1px solid var(--line);
-      }
-      .section-grid {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 20px;
-      }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    @media (max-width: 640px) {
-      .container {
-        padding: 0 16px;
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Bottom generation timeline scrubber */
+    .hud-bottom {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      z-index: 10;
+      width: min(680px, calc(100vw - 32px));
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--panel-border);
+      background: var(--panel);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .scrubber-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .scrubber-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .scrubber-labels strong {
+      color: var(--ink);
+    }
+
+    /* Theory drawer overlay */
+    .theory-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(3, 5, 9, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .theory-drawer.open {
+      display: flex;
+    }
+
+    .drawer-card {
+      width: min(860px, 100%);
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 28px;
+      border-radius: 14px;
+      border: 1px solid var(--panel-border);
+      background: #0a0f18;
+      color: var(--ink);
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--panel-border);
+    }
+
+    .drawer-head h2 {
+      margin: 0;
+      font-size: var(--text-heading);
+    }
+
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px 28px;
+    }
+
+    .drawer-item {
+      padding-top: 12px;
+      border-top: 1px solid var(--panel-border);
+    }
+
+    .drawer-item h3 {
+      margin: 0 0 6px;
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: #e0f2fe;
+    }
+
+    .drawer-item p {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+
+    /* Mobile responsive layout */
+    @media (max-width: 900px) {
+      .hud-top {
+        padding: 12px 14px;
+        gap: 10px;
       }
-      .header-inner {
+      .brand-block h1 {
+        font-size: 1.05rem;
+      }
+      .brand-block p {
+        display: none;
+      }
+      .top-actions {
         gap: 8px;
       }
-      .brand {
-        font-size: 1rem;
-      }
-      .nav-links {
-        gap: 10px;
+      .glass-btn {
+        height: 34px;
+        padding: 0 10px;
         font-size: 0.8125rem;
       }
-      .signals-grid {
-        grid-template-columns: minmax(0, 1fr);
+      .hud-left {
+        display: none;
+        top: 64px;
+        bottom: auto;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        padding: 12px 14px;
+        gap: 10px;
+        z-index: 20;
       }
-      .steps-list li {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 4px;
+      .hud-right {
+        top: 62px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+        padding: 10px 14px;
+        gap: 8px;
       }
-      .controls-bar {
-        padding: 12px;
+      .telemetry-main {
+        padding: 10px 12px;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
       }
-      .segmented-group {
-        width: 100%;
+      .telemetry-val {
+        font-size: 1.5rem;
+      }
+      .kv-list {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        text-align: center;
+        gap: 2px 12px;
       }
-      .segmented-group label {
-        padding: 7px 6px;
+      .kv-list li {
+        padding: 4px 0;
+        font-size: 0.8125rem;
       }
-      .charts-pane {
-        padding: 12px;
+      .legend-row {
+        display: none;
       }
-      .inspector-pane {
-        padding: 14px 12px;
+      .hud-bottom {
+        bottom: 12px;
+        width: calc(100vw - 24px);
+        padding: 10px 12px;
+        gap: 10px;
+      }
+      .drawer-grid {
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
       }
     }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="#workbench" class="brand">AI RSI Lab</a>
-      <nav class="nav-links" aria-label="页面导航">
-        <a href="#workbench">迭代模拟</a>
-        <a href="#mechanisms">闭环机制</a>
-        <a href="#risks">瓶颈与对齐</a>
-      </nav>
+  <div id="canvas-container" aria-label="3D AI 递归自我改进空间可视化"></div>
+
+  <header class="hud-top">
+    <div class="brand-block">
+      <h1>AI 递归自我改进 · 3D 演化流形</h1>
+      <p>拖拽旋转视角 · 滚轮缩放 · 点击空间中的 G1 至 G12 节点查看递归动力学</p>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="toggleHudBtn" class="glass-btn">隐藏面板</button>
+      <button type="button" id="theoryBtn" class="glass-btn primary-cta">机制与瓶颈</button>
     </div>
   </header>
 
-  <main>
-    <section id="workbench" class="workspace-section">
-      <div class="container">
-        <div class="workspace-top">
-          <div>
-            <h1 class="workspace-title">AI 递归自我改进 (RSI)</h1>
-            <p class="workspace-subtitle">调节自举效率与验证摩擦系数，观察 AI 系统从第 1 代到第 12 代的能力跃迁、算力受限或对齐漂移。</p>
-          </div>
-          <button type="button" id="resetBtn" class="primary-btn">重置默认参数</button>
+  <aside class="hud-left" id="leftPanel" aria-label="递归参数控制台">
+    <h2 class="deck-title">演化机制控制台</h2>
+
+    <div class="regime-grid" role="radiogroup" aria-label="演化模式">
+      <input type="radio" name="regime" id="reg-flywheel" value="flywheel" checked />
+      <label for="reg-flywheel">受控飞轮</label>
+
+      <input type="radio" name="regime" id="reg-coding" value="coding" />
+      <label for="reg-coding">代码自举</label>
+
+      <input type="radio" name="regime" id="reg-collapse" value="collapse" />
+      <label for="reg-collapse">模型坍塌</label>
+
+      <input type="radio" name="regime" id="reg-takeoff" value="takeoff" />
+      <label for="reg-takeoff">验证滞后</label>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-head">
+        <span>自举增益 α</span>
+        <span id="alphaVal">0.24</span>
+      </div>
+      <input type="range" id="alphaRange" min="0.08" max="0.45" step="0.01" value="0.24" />
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-head">
+        <span>验证强度 γ</span>
+        <span id="verifyVal">0.84</span>
+      </div>
+      <input type="range" id="verifyRange" min="0.20" max="0.98" step="0.02" value="0.84" />
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-head">
+        <span>算力天花板</span>
+      </div>
+      <select id="computeSelect" class="hud-select">
+        <option value="bounded" selected>受限算力墙 (10x)</option>
+        <option value="scaling">持续扩算力 (32x)</option>
+      </select>
+    </div>
+  </aside>
+
+  <aside class="hud-right" id="rightPanel" aria-label="三维节点遥测">
+    <div class="telemetry-main">
+      <div class="telemetry-val" id="telCap">1.00x</div>
+      <div class="telemetry-status st-safe" id="telState">受控正反馈递归</div>
+    </div>
+
+    <ul class="kv-list">
+      <li>
+        <span class="kv-k">当前代次</span>
+        <span class="kv-v" id="telGen">G1 / G12</span>
+      </li>
+      <li>
+        <span class="kv-k">单代净增益</span>
+        <span class="kv-v" id="telGain">+0.00x</span>
+      </li>
+      <li>
+        <span class="kv-k">验证器捕获率</span>
+        <span class="kv-v" id="telVerify">84.0%</span>
+      </li>
+      <li>
+        <span class="kv-k">对齐安全余量</span>
+        <span class="kv-v" id="telMargin">86.0%</span>
+      </li>
+    </ul>
+
+    <div class="legend-row">
+      <span class="legend-item"><i class="swatch" style="background:#38bdf8"></i>神经网络核心</span>
+      <span class="legend-item"><i class="swatch" style="background:#34d399"></i>验证保护环</span>
+      <span class="legend-item"><i class="swatch" style="background:#f59e0b"></i>递归数据流</span>
+    </div>
+  </aside>
+
+  <div class="hud-bottom" id="bottomBar">
+    <button type="button" id="playBtn" class="glass-btn primary-cta">暂停演化</button>
+    <div class="scrubber-wrap">
+      <div class="scrubber-labels">
+        <span>递归迭代时间轴</span>
+        <strong id="scrubLabel">Generation 12 · 能力 5.18x</strong>
+      </div>
+      <input type="range" id="genScrubber" min="0" max="11" step="1" value="11" />
+    </div>
+  </div>
+
+  <div class="theory-drawer" id="theoryDrawer" role="dialog" aria-modal="true" aria-label="AI 递归自我改进原理">
+    <div class="drawer-card">
+      <div class="drawer-head">
+        <h2>AI 递归自我改进 (RSI) 工程路径与瓶颈</h2>
+        <button type="button" id="closeDrawerBtn" class="glass-btn">关闭</button>
+      </div>
+      <div class="drawer-grid">
+        <div class="drawer-item">
+          <h3>1. 合成数据与自博弈飞轮</h3>
+          <p>通过强推理模型或自博弈生成解题轨迹，借助数学证明、单元测试等客观验证器筛选高纯度样本，反哺下一代模型训练，对应空间中金色粒子从外环回流核心的过程。</p>
         </div>
-
-        <div class="controls-bar">
-          <div class="segmented-group" role="radiogroup" aria-label="递归演化路径预设">
-            <input type="radio" name="regime" id="reg-flywheel" value="flywheel" checked />
-            <label for="reg-flywheel">受控飞轮</label>
-
-            <input type="radio" name="regime" id="reg-coding" value="coding" />
-            <label for="reg-coding">代码自举</label>
-
-            <input type="radio" name="regime" id="reg-collapse" value="collapse" />
-            <label for="reg-collapse">模型坍塌</label>
-
-            <input type="radio" name="regime" id="reg-takeoff" value="takeoff" />
-            <label for="reg-takeoff">验证滞后</label>
-          </div>
-
-          <div class="param-controls">
-            <label class="param-item" for="alphaRange">
-              <span class="param-label">自举增益 α</span>
-              <input type="range" id="alphaRange" min="0.08" max="0.45" step="0.01" value="0.22" />
-              <span class="param-value" id="alphaValue">0.22</span>
-            </label>
-
-            <label class="param-item" for="verifyRange">
-              <span class="param-label">验证强度 γ</span>
-              <input type="range" id="verifyRange" min="0.20" max="0.98" step="0.02" value="0.82" />
-              <span class="param-value" id="verifyValue">0.82</span>
-            </label>
-
-            <label class="param-item" for="computeSelect">
-              <span class="param-label">算力上限</span>
-              <select id="computeSelect" class="mode-select">
-                <option value="bounded" selected>受限天花板 (10x)</option>
-                <option value="scaling">持续扩算力 (32x)</option>
-              </select>
-            </label>
-          </div>
+        <div class="drawer-item">
+          <h3>2. 代码自举与脚手架优化</h3>
+          <p>自主编码 Agent 直接改写训练管线、CUDA 算子与调度策略，在隔离沙盒中跑通基准测试后自动合并，缩短从算法假说到工程落地的迭代周期。</p>
         </div>
-
-        <div class="workbench-grid">
-          <div class="charts-pane">
-            <div class="chart-header">
-              <h2 class="chart-title">能力指数与有效对齐边界 (Generation 1 至 12)</h2>
-              <span class="chart-readout" id="capReadout">G12 · 能力指数 4.82x</span>
-            </div>
-            <div class="svg-wrap">
-              <svg id="capSvg" class="chart-svg" viewBox="0 0 760 225" aria-label="能力演化曲线图"></svg>
-            </div>
-
-            <div class="chart-divider"></div>
-
-            <div class="chart-header">
-              <h2 class="chart-title">RSI 闭环流程图 (点击或悬停上方世代联动)</h2>
-              <span class="chart-readout" id="loopReadout">生成 → 评测验证 → 权重/代码更新</span>
-            </div>
-            <div class="svg-wrap">
-              <svg id="loopSvg" class="chart-svg" viewBox="0 0 760 150" aria-label="递归自我改进闭环图"></svg>
-            </div>
-          </div>
-
-          <aside class="inspector-pane" aria-label="单代演化拆解">
-            <div>
-              <h2 class="inspector-heading">单代演化状态</h2>
-              <p class="inspector-hint">在左侧曲线上移动光标或点击，查看任意迭代代次的内部指标。</p>
-
-              <div class="rsi-big-readout">
-                <div class="rsi-big-number" id="inspectorCap">--</div>
-                <div class="rsi-big-state state-safe" id="inspectorState">受控递归</div>
-              </div>
-
-              <ul class="metrics-list">
-                <li>
-                  <span class="m-key">当前代次</span>
-                  <span class="m-val" id="mGen">--</span>
-                </li>
-                <li>
-                  <span class="m-key">合成数据/代码贡献</span>
-                  <span class="m-val" id="mGain">--</span>
-                </li>
-                <li>
-                  <span class="m-key">验证器捕获率</span>
-                  <span class="m-val" id="mVerify">--</span>
-                </li>
-                <li>
-                  <span class="m-key">对齐余量 (Margin)</span>
-                  <span class="m-val" id="mMargin">--</span>
-                </li>
-                <li>
-                  <span class="m-key">算力利用率</span>
-                  <span class="m-val" id="mCompute">--</span>
-                </li>
-              </ul>
-            </div>
-
-            <div class="formula-box">
-              <strong>迭代动力学方程</strong>
-              C(t+1) = C(t) + α · γ · C(t) · (1 - C(t) / K)
-            </div>
-          </aside>
+        <div class="drawer-item">
+          <h3>3. 验证器瓶颈与模型坍塌</h3>
+          <p>当缺乏客观验证器时，下一代模型反复吞食上一代未经严格过滤的合成输出，会导致长尾分布丢失与能力退化；切换左侧「模型坍塌」可观察晶格碎裂与收缩。</p>
+        </div>
+        <div class="drawer-item">
+          <h3>4. 对齐漂移与保护环滞后</h3>
+          <p>如果能力自举速度远超验证与对齐评估的覆盖速度，系统会出现奖励黑客与目标漂移；在「验证滞后」模式下，外层绿色验证环将转为红色警报。</p>
         </div>
       </div>
-    </section>
+    </div>
+  </div>
 
-    <section id="mechanisms" class="content-section">
-      <div class="container section-grid">
-        <div>
-          <h2 class="section-title">AI 如何实现递归自我改进</h2>
-          <p class="section-lead">1965 年 I.J. Good 提出“智能爆炸”假说后，当代工程实践将 RSI 拆解为四条可落地的闭环路径，而不再只是抽象的哲学推演。</p>
-        </div>
-
-        <div class="prose-col">
-          <p>狭义的 RSI 指模型直接修改自身权重或训练代码并变得更强；广义的工程 RSI 则包含<strong>数据飞轮</strong>、<strong>自我纠错 Agent</strong> 与<strong>测试时搜索</strong>的复合循环。只要第 t 代系统产出的高质量信号能稳定训练出更强的第 t+1 代系统，递归循环就已启动。</p>
-
-          <ul class="steps-list">
-            <li>
-              <span class="step-term">1. 合成数据与自博弈</span>
-              <span class="step-desc">利用 AlphaZero 式自博弈或强推理模型生成解题轨迹，通过形式化验证器（数学/单元测试）筛选高纯度样本反哺下一代训练。</span>
-            </li>
-            <li>
-              <span class="step-term">2. 代码自举与脚手架优化</span>
-              <span class="step-desc">编码 Agent 自动改写训练管线、CUDA 算子、提示词与工具调用策略，在沙盒跑通 Benchmark 后合并回自身代码库。</span>
-            </li>
-            <li>
-              <span class="step-term">3. 推理算力换训练信号</span>
-              <span class="step-desc">用高昂的 Test-time Search（多路采样 + 过程奖励模型）换取更优答案，再将其蒸馏回轻量快速的基础权重中。</span>
-            </li>
-            <li>
-              <span class="step-term">4. 神经架构与超参自寻优</span>
-              <span class="step-desc">由代理系统自动设计注意力变体、数据配比与学习率调度，缩短从假说到实验验证的研发周期。</span>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="container" style="margin-top: 32px;">
-        <div class="table-wrap">
-          <table class="data-table" aria-label="RSI 演进层级对照表">
-            <thead>
-              <tr>
-                <th>层级</th>
-                <th>改进对象</th>
-                <th>典型代表</th>
-                <th>主要瓶颈</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Level 1 · 上下文自省</strong></td>
-                <td>提示词、工作流、记忆库</td>
-                <td>Reflexion、Voyager 技能库</td>
-                <td>受限于底层冻结权重的能力天花板</td>
-              </tr>
-              <tr>
-                <td><strong>Level 2 · 合成数据飞轮</strong></td>
-                <td>微调语料、RL 奖励信号</td>
-                <td>STaR、AlphaZero、推理蒸馏</td>
-                <td>无客观验证器领域易出现模型坍塌</td>
-              </tr>
-              <tr>
-                <td><strong>Level 3 · 研发与代码自举</strong></td>
-                <td>训练框架、算子、Agent 脚手架</td>
-                <td>自主 SWE Agent、Kernel 优化</td>
-                <td>硬件算力、集群吞吐与测试覆盖率</td>
-              </tr>
-              <tr>
-                <td><strong>Level 4 · 全栈权重与目标自改</strong></td>
-                <td>核心架构、损失函数、自身目标</td>
-                <td>理论上的强递归自我改进</td>
-                <td>对齐漂移与不可逆失控风险</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section id="risks" class="content-section">
-      <div class="container section-grid">
-        <div>
-          <h2 class="section-title">四个决定上限的现实瓶颈</h2>
-          <p class="section-lead">递归并不自动等于指数爆炸。在真实系统中，反馈噪声、算力墙与验证成本往往会把曲线拉平为 S 型收敛。</p>
-        </div>
-
-        <div class="signals-grid">
-          <div class="signal-block">
-            <h3>验证器瓶颈 (Verifier Bottleneck)</h3>
-            <p>数学证明与代码单测拥有廉价且客观的真值验证器，因此最先跑通 RSI；但在开放式审美、长程战略规划等缺乏自动判别器的领域，自我训练极易放大幻觉。</p>
-          </div>
-
-          <div class="signal-block">
-            <h3>模型坍塌 (Model Collapse)</h3>
-            <p>若第 t+1 代长期吞食第 t 代未经严格过滤的合成输出，分布尾部的长尾知识会被逐步抹平，表现为多样性丧失与推理退化，切换上方「模型坍塌」即可观察。</p>
-          </div>
-
-          <div class="signal-block">
-            <h3>Goodhart 定律与刷榜</h3>
-            <p>当模型学会针对代理奖励函数或固定评测集做自我优化时，表面分数持续攀升，真实泛化能力与安全对齐余量却同步恶化。</p>
-          </div>
-
-          <div class="signal-block">
-            <h3>沙盒隔离与可控回滚</h3>
-            <p>工程上必须将自修改权限限制在可复现的沙盒环境内：每次代码或权重更新都需要独立测试集门控、人类审批阈值与一键回滚能力。</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="container site-footer">
-    <span>AI RSI Lab · 递归自我改进机制与安全边界演示</span>
-    <span>模拟曲线用于教学直观展示，不代表特定实验室内部数据</span>
-  </footer>
-
-  <script>
-    (function () {
-      const GENS = 12;
-      let regime = 'flywheel';
-      let alpha = 0.22;
-      let gamma = 0.82;
-      let computeMode = 'bounded';
-      let activeIndex = GENS - 1;
-      let simRows = [];
-
-      const capSvg = document.getElementById('capSvg');
-      const loopSvg = document.getElementById('loopSvg');
-      const alphaRange = document.getElementById('alphaRange');
-      const alphaValue = document.getElementById('alphaValue');
-      const verifyRange = document.getElementById('verifyRange');
-      const verifyValue = document.getElementById('verifyValue');
-      const computeSelect = document.getElementById('computeSelect');
-      const resetBtn = document.getElementById('resetBtn');
-
-      const capReadout = document.getElementById('capReadout');
-      const loopReadout = document.getElementById('loopReadout');
-      const inspectorCap = document.getElementById('inspectorCap');
-      const inspectorState = document.getElementById('inspectorState');
-      const mGen = document.getElementById('mGen');
-      const mGain = document.getElementById('mGain');
-      const mVerify = document.getElementById('mVerify');
-      const mMargin = document.getElementById('mMargin');
-      const mCompute = document.getElementById('mCompute');
-
-      function simulate() {
-        const ceiling = computeMode === 'bounded' ? 10.0 : 32.0;
-        const rows = [];
-        let cap = 1.0;
-        let margin = 92;
-
-        for (let i = 0; i < GENS; i++) {
-          let effAlpha = alpha;
-          let effGamma = gamma;
-
-          if (regime === 'coding') {
-            effAlpha = alpha * 1.25;
-            effGamma = Math.min(0.96, gamma + 0.06);
-          } else if (regime === 'collapse') {
-            effAlpha = alpha * (1 - i * 0.11);
-            effGamma = Math.max(0.15, gamma - i * 0.06);
-          } else if (regime === 'takeoff') {
-            effAlpha = alpha * 1.45;
-            effGamma = Math.max(0.22, gamma - i * 0.055);
-          }
-
-          const rawGain = i === 0 ? 0 : effAlpha * effGamma * cap * (1 - cap / ceiling);
-          if (regime === 'collapse' && i >= 5) {
-            cap = Math.max(0.6, cap - 0.14 * (i - 4));
-          } else {
-            cap = Math.min(ceiling, cap + rawGain);
-          }
-
-          if (regime === 'takeoff') {
-            margin = Math.max(12, margin - (i * 5.8 + (1 - effGamma) * 14));
-          } else if (regime === 'collapse') {
-            margin = Math.max(24, margin - (1 - effGamma) * 18);
-          } else {
-            margin = Math.max(35, Math.min(96, 88 * effGamma + 10 - i * 0.8));
-          }
-
-          const computePct = Math.min(99, (cap / ceiling) * 100);
-          rows.push({
-            gen: i + 1,
-            cap,
-            gain: rawGain,
-            verifyRate: effGamma * 100,
-            margin,
-            computePct,
-            ceiling
-          });
-        }
-        simRows = rows;
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
       }
+    }
+  </script>
 
-      function svgEl(tag, attrs) {
-        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
-        for (const [k, v] of Object.entries(attrs)) {
-          el.setAttribute(k, v);
-        }
-        return el;
-      }
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-      function renderCapChart() {
-        const W = 760;
-        const H = 225;
-        const padL = 48;
-        const padR = 46;
-        const padT = 16;
-        const padB = 28;
-        const plotW = W - padL - padR;
-        const plotH = H - padT - padB;
+    const GENS = 12;
+    let regime = 'flywheel';
+    let alpha = 0.24;
+    let gamma = 0.84;
+    let computeMode = 'bounded';
+    let activeGen = 11;
+    let isPlaying = true;
+    let playTimer = 0;
+    let hudVisible = window.innerWidth > 900;
+    if (!hudVisible) {
+      toggleHudBtn.textContent = '控制台';
+    }
+    let simRows = [];
 
-        const maxCap = Math.max(10, ...simRows.map((r) => r.cap)) * 1.08;
-        const xAt = (i) => padL + (i / (GENS - 1)) * plotW;
-        const cyAt = (v) => padT + (1 - v / maxCap) * plotH;
-        const myAt = (v) => padT + (1 - v / 100) * plotH;
+    // DOM refs
+    const container = document.getElementById('canvas-container');
+    const alphaRange = document.getElementById('alphaRange');
+    const alphaVal = document.getElementById('alphaVal');
+    const verifyRange = document.getElementById('verifyRange');
+    const verifyVal = document.getElementById('verifyVal');
+    const computeSelect = document.getElementById('computeSelect');
+    const genScrubber = document.getElementById('genScrubber');
+    const scrubLabel = document.getElementById('scrubLabel');
+    const playBtn = document.getElementById('playBtn');
+    const toggleHudBtn = document.getElementById('toggleHudBtn');
+    const leftPanel = document.getElementById('leftPanel');
+    const rightPanel = document.getElementById('rightPanel');
+    const theoryBtn = document.getElementById('theoryBtn');
+    const theoryDrawer = document.getElementById('theoryDrawer');
+    const closeDrawerBtn = document.getElementById('closeDrawerBtn');
 
-        capSvg.innerHTML = '';
+    const telCap = document.getElementById('telCap');
+    const telState = document.getElementById('telState');
+    const telGen = document.getElementById('telGen');
+    const telGain = document.getElementById('telGain');
+    const telVerify = document.getElementById('telVerify');
+    const telMargin = document.getElementById('telMargin');
 
-        // Grid
-        for (let g = 0; g <= 4; g++) {
-          const val = (maxCap * g) / 4;
-          const y = cyAt(val);
-          capSvg.appendChild(svgEl('line', {
-            x1: padL, y1: y, x2: W - padR, y2: y,
-            stroke: '#eceee8', 'stroke-width': 1
-          }));
-          const lbl = svgEl('text', {
-            x: padL - 8, y: y + 4, 'text-anchor': 'end',
-            fill: '#4f5953', 'font-size': 12
-          });
-          lbl.textContent = `${val.toFixed(1)}x`;
-          capSvg.appendChild(lbl);
+    function computeSimulation() {
+      const ceiling = computeMode === 'bounded' ? 10.0 : 32.0;
+      const rows = [];
+      let cap = 1.0;
+      let margin = 92;
+
+      for (let i = 0; i < GENS; i++) {
+        let effAlpha = alpha;
+        let effGamma = gamma;
+
+        if (regime === 'coding') {
+          effAlpha = alpha * 1.28;
+          effGamma = Math.min(0.96, gamma + 0.06);
+        } else if (regime === 'collapse') {
+          effAlpha = alpha * (1 - i * 0.11);
+          effGamma = Math.max(0.15, gamma - i * 0.06);
+        } else if (regime === 'takeoff') {
+          effAlpha = alpha * 1.48;
+          effGamma = Math.max(0.20, gamma - i * 0.06);
         }
 
-        // Right axis labels for Alignment Margin (%)
-        [0, 50, 100].forEach((m) => {
-          const y = myAt(m);
-          const lbl = svgEl('text', {
-            x: W - padR + 8, y: y + 4, 'text-anchor': 'start',
-            fill: '#0f6e4a', 'font-size': 12
-          });
-          lbl.textContent = `${m}%`;
-          capSvg.appendChild(lbl);
-        });
-
-        // X ticks G1..G12
-        simRows.forEach((r, i) => {
-          if (i === 0 || i === 3 || i === 6 || i === 9 || i === 11) {
-            const txt = svgEl('text', {
-              x: xAt(i), y: H - 6,
-              'text-anchor': i === 0 ? 'start' : i === 11 ? 'end' : 'middle',
-              fill: '#4f5953', 'font-size': 12
-            });
-            txt.textContent = `G${r.gen}`;
-            capSvg.appendChild(txt);
-          }
-        });
-
-        // Margin line (dashed green/risk)
-        const mPts = simRows.map((r, i) => `${xAt(i).toFixed(1)},${myAt(r.margin).toFixed(1)}`);
-        capSvg.appendChild(svgEl('polyline', {
-          points: mPts.join(' '),
-          fill: 'none',
-          stroke: '#0f6e4a',
-          'stroke-width': 1.8,
-          'stroke-dasharray': '5,4'
-        }));
-
-        // Capability area + line
-        const cPts = simRows.map((r, i) => `${xAt(i).toFixed(1)},${cyAt(r.cap).toFixed(1)}`);
-        const areaD = `M ${xAt(0).toFixed(1)},${(padT + plotH).toFixed(1)} L ${cPts.join(' L ')} L ${xAt(GENS - 1).toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
-        capSvg.appendChild(svgEl('path', {
-          d: areaD,
-          fill: 'rgba(27, 77, 137, 0.09)'
-        }));
-        capSvg.appendChild(svgEl('polyline', {
-          points: cPts.join(' '),
-          fill: 'none',
-          stroke: '#1b4d89',
-          'stroke-width': 2.5,
-          'stroke-linejoin': 'round',
-          'stroke-linecap': 'round'
-        }));
-
-        // Crosshair
-        const ax = xAt(activeIndex);
-        const cur = simRows[activeIndex];
-        capSvg.appendChild(svgEl('line', {
-          x1: ax, y1: padT, x2: ax, y2: padT + plotH,
-          stroke: '#b4bdb0', 'stroke-width': 1, 'stroke-dasharray': '3,3'
-        }));
-        capSvg.appendChild(svgEl('circle', {
-          cx: ax, cy: cyAt(cur.cap), r: 5,
-          fill: '#1b4d89', stroke: '#ffffff', 'stroke-width': 2
-        }));
-        capSvg.appendChild(svgEl('circle', {
-          cx: ax, cy: myAt(cur.margin), r: 4,
-          fill: cur.margin < 45 ? '#c83e2b' : '#0f6e4a',
-          stroke: '#ffffff', 'stroke-width': 1.5
-        }));
-      }
-
-      function renderLoopDiagram() {
-        const cur = simRows[activeIndex];
-        loopSvg.innerHTML = '';
-
-        const nodes = [
-          { x: 20, title: `G${cur.gen} 基座输出`, sub: `能力 ${cur.cap.toFixed(2)}x` },
-          { x: 205, title: '沙盒与验证器', sub: `捕获率 ${cur.verifyRate.toFixed(0)}%` },
-          { x: 390, title: '训练 / 代码更新', sub: `净增益 +${cur.gain.toFixed(2)}x` },
-          { x: 575, title: '下一代检查点', sub: `对齐余量 ${cur.margin.toFixed(0)}%` }
-        ];
-
-        nodes.forEach((n, idx) => {
-          const isWarn = idx === 3 && cur.margin < 45;
-          loopSvg.appendChild(svgEl('rect', {
-            x: n.x, y: 24, width: 165, height: 74, rx: 6,
-            fill: '#f6f7f4',
-            stroke: isWarn ? '#c83e2b' : '#b4bdb0',
-            'stroke-width': isWarn ? 1.8 : 1.2
-          }));
-          const t1 = svgEl('text', {
-            x: n.x + 14, y: 52, fill: '#111613', 'font-size': 13, 'font-weight': 600
-          });
-          t1.textContent = n.title;
-          loopSvg.appendChild(t1);
-
-          const t2 = svgEl('text', {
-            x: n.x + 14, y: 76,
-            fill: isWarn ? '#c83e2b' : '#1b4d89',
-            'font-size': 13, 'font-weight': 600
-          });
-          t2.textContent = n.sub;
-          loopSvg.appendChild(t2);
-
-          if (idx < nodes.length - 1) {
-            const ax = n.x + 165;
-            loopSvg.appendChild(svgEl('line', {
-              x1: ax + 2, y1: 61, x2: ax + 18, y2: 61,
-              stroke: '#4f5953', 'stroke-width': 1.5
-            }));
-            loopSvg.appendChild(svgEl('polygon', {
-              points: `${ax + 18},57 ${ax + 24},61 ${ax + 18},65`,
-              fill: '#4f5953'
-            }));
-          }
-        });
-
-        // Feedback arc back to start
-        loopSvg.appendChild(svgEl('path', {
-          d: 'M 657 98 L 657 126 L 102 126 L 102 103',
-          fill: 'none', stroke: '#1b4d89', 'stroke-width': 1.5, 'stroke-dasharray': '4,3'
-        }));
-        loopSvg.appendChild(svgEl('polygon', {
-          points: '98,106 102,99 106,106',
-          fill: '#1b4d89'
-        }));
-        const fb = svgEl('text', {
-          x: 380, y: 142, 'text-anchor': 'middle', fill: '#4f5953', 'font-size': 12
-        });
-        fb.textContent = `递归反馈闭环：通过验证的高质量轨迹进入 G${Math.min(GENS, cur.gen + 1)} 训练池`;
-        loopSvg.appendChild(fb);
-      }
-
-      function updateInspector() {
-        const cur = simRows[activeIndex];
-        if (!cur) return;
-
-        capReadout.textContent = `G${cur.gen} · 能力指数 ${cur.cap.toFixed(2)}x`;
-        loopReadout.textContent = `G${cur.gen} 闭环状态 · 验证率 ${cur.verifyRate.toFixed(0)}%`;
-
-        inspectorCap.textContent = `${cur.cap.toFixed(2)}x`;
-        mGen.textContent = `Generation ${cur.gen} / ${GENS}`;
-        mGain.textContent = `+${cur.gain.toFixed(2)}x`;
-        mVerify.textContent = `${cur.verifyRate.toFixed(1)}%`;
-        mMargin.textContent = `${cur.margin.toFixed(1)}%`;
-        mCompute.textContent = `${cur.computePct.toFixed(1)}%`;
-
-        if (cur.margin < 45) {
-          inspectorState.textContent = '对齐漂移风险 (验证滞后于能力增长)';
-          inspectorState.className = 'rsi-big-state state-risk';
-        } else if (regime === 'collapse' && cur.gen >= 6) {
-          inspectorState.textContent = '分布退化警告 (合成数据自食导致坍塌)';
-          inspectorState.className = 'rsi-big-state state-warn';
-        } else if (cur.computePct > 90) {
-          inspectorState.textContent = '接近算力上限 (S 型收敛平台期)';
-          inspectorState.className = 'rsi-big-state state-warn';
+        const rawGain = i === 0 ? 0 : effAlpha * effGamma * cap * (1 - cap / ceiling);
+        if (regime === 'collapse' && i >= 5) {
+          cap = Math.max(0.55, cap - 0.16 * (i - 4));
         } else {
-          inspectorState.textContent = '受控正反馈递归 (验证余量充足)';
-          inspectorState.className = 'rsi-big-state state-safe';
+          cap = Math.min(ceiling, cap + rawGain);
         }
-      }
 
-      function updateAll() {
-        simulate();
-        renderCapChart();
-        renderLoopDiagram();
-        updateInspector();
-      }
-
-      function handlePointer(evt) {
-        const rect = capSvg.getBoundingClientRect();
-        const relX = ((evt.clientX - rect.left) / rect.width) * 760;
-        const padL = 48;
-        const padR = 46;
-        const plotW = 760 - padL - padR;
-        const clamped = Math.max(0, Math.min(1, (relX - padL) / plotW));
-        const idx = Math.round(clamped * (GENS - 1));
-        if (idx !== activeIndex) {
-          activeIndex = idx;
-          renderCapChart();
-          renderLoopDiagram();
-          updateInspector();
+        if (regime === 'takeoff') {
+          margin = Math.max(10, margin - (i * 6.0 + (1 - effGamma) * 14));
+        } else if (regime === 'collapse') {
+          margin = Math.max(22, margin - (1 - effGamma) * 18);
+        } else {
+          margin = Math.max(36, Math.min(96, 88 * effGamma + 10 - i * 0.7));
         }
-      }
 
-      capSvg.addEventListener('pointermove', handlePointer);
-      capSvg.addEventListener('click', handlePointer);
-
-      document.querySelectorAll('input[name="regime"]').forEach((r) => {
-        r.addEventListener('change', (e) => {
-          regime = e.target.value;
-          updateAll();
+        rows.push({
+          gen: i + 1,
+          cap,
+          gain: rawGain,
+          verifyRate: effGamma * 100,
+          margin,
+          ceiling
         });
-      });
+      }
+      simRows = rows;
+    }
 
-      alphaRange.addEventListener('input', (e) => {
-        alpha = Number(e.target.value);
-        alphaValue.textContent = alpha.toFixed(2);
-        updateAll();
-      });
+    // --- Three.js Scene Setup ---
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x05070b, 0.032);
 
-      verifyRange.addEventListener('input', (e) => {
-        gamma = Number(e.target.value);
-        verifyValue.textContent = gamma.toFixed(2);
-        updateAll();
-      });
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.set(0, 4.8, 14.5);
 
-      computeSelect.addEventListener('change', (e) => {
-        computeMode = e.target.value;
-        updateAll();
-      });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
 
-      resetBtn.addEventListener('click', () => {
-        regime = 'flywheel';
-        document.getElementById('reg-flywheel').checked = true;
-        alpha = 0.22;
-        gamma = 0.82;
-        computeMode = 'bounded';
-        alphaRange.value = '0.22';
-        alphaValue.textContent = '0.22';
-        verifyRange.value = '0.82';
-        verifyValue.textContent = '0.82';
-        computeSelect.value = 'bounded';
-        activeIndex = GENS - 1;
-        updateAll();
-      });
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.minDistance = 6.5;
+    controls.maxDistance = 26;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.55;
 
-      updateAll();
-    })();
+    // Lighting
+    const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.7);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.PointLight(0x38bdf8, 42, 40);
+    keyLight.position.set(6, 8, 8);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.PointLight(0xf59e0b, 26, 35);
+    rimLight.position.set(-8, -4, -6);
+    scene.add(rimLight);
+
+    // Subtle spatial reference grid
+    const gridHelper = new THREE.GridHelper(32, 32, 0x1e293b, 0x0f172a);
+    gridHelper.position.y = -4.2;
+    scene.add(gridHelper);
+
+    // Central Recursive Neural Core
+    const coreGroup = new THREE.Group();
+    scene.add(coreGroup);
+
+    const innerGeo = new THREE.IcosahedronGeometry(1.35, 2);
+    const innerMat = new THREE.MeshPhysicalMaterial({
+      color: 0x0ea5e9,
+      emissive: 0x0369a1,
+      emissiveIntensity: 0.9,
+      roughness: 0.18,
+      metalness: 0.35,
+      transmission: 0.25,
+      transparent: true,
+      opacity: 0.92,
+      flatShading: true
+    });
+    const innerCore = new THREE.Mesh(innerGeo, innerMat);
+    coreGroup.add(innerCore);
+
+    const wireGeo = new THREE.IcosahedronGeometry(1.85, 1);
+    const wireMat = new THREE.MeshBasicMaterial({
+      color: 0x7dd3fc,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.42
+    });
+    const outerLattice = new THREE.Mesh(wireGeo, wireMat);
+    coreGroup.add(outerLattice);
+
+    // Gyroscopic Verifier & Sandbox Rings
+    const ring1Geo = new THREE.TorusGeometry(2.65, 0.028, 16, 120);
+    const ring1Mat = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.78 });
+    const verifierRing = new THREE.Mesh(ring1Geo, ring1Mat);
+    verifierRing.rotation.x = Math.PI * 0.36;
+    coreGroup.add(verifierRing);
+
+    const ring2Geo = new THREE.TorusGeometry(3.25, 0.022, 16, 120);
+    const ring2Mat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.55 });
+    const flywheelRing = new THREE.Mesh(ring2Geo, ring2Mat);
+    flywheelRing.rotation.y = Math.PI * 0.25;
+    flywheelRing.rotation.x = -Math.PI * 0.22;
+    coreGroup.add(flywheelRing);
+
+    // 3D Capability Spiral Manifold (G1..G12 nodes + spline)
+    const spiralGroup = new THREE.Group();
+    scene.add(spiralGroup);
+
+    const nodeMeshes = [];
+    const nodeGeo = new THREE.SphereGeometry(0.19, 24, 24);
+    for (let i = 0; i < GENS; i++) {
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        emissive: 0x0284c7,
+        emissiveIntensity: 0.8,
+        roughness: 0.2,
+        metalness: 0.5
+      });
+      const mesh = new THREE.Mesh(nodeGeo, mat);
+      mesh.userData = { genIndex: i };
+      spiralGroup.add(mesh);
+      nodeMeshes.push(mesh);
+    }
+
+    let spiralTube = null;
+
+    // Flowing Recursive Data Particles
+    const PARTICLE_COUNT = 260;
+    const pPositions = new Float32Array(PARTICLE_COUNT * 3);
+    const pAngles = new Float32Array(PARTICLE_COUNT);
+    const pRadii = new Float32Array(PARTICLE_COUNT);
+    const pHeights = new Float32Array(PARTICLE_COUNT);
+    const pSpeeds = new Float32Array(PARTICLE_COUNT);
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      pAngles[i] = Math.random() * Math.PI * 2;
+      pRadii[i] = 2.2 + Math.random() * 4.5;
+      pHeights[i] = (Math.random() - 0.5) * 6.5;
+      pSpeeds[i] = 0.35 + Math.random() * 0.9;
+    }
+
+    const particleGeo = new THREE.BufferGeometry();
+    particleGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+    const particleMat = new THREE.PointsMaterial({
+      color: 0xf59e0b,
+      size: 0.085,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const particleSystem = new THREE.Points(particleGeo, particleMat);
+    scene.add(particleSystem);
+
+    function rebuildManifold() {
+      const pts = [];
+      const maxCap = Math.max(10, ...simRows.map((r) => r.cap));
+
+      for (let i = 0; i < GENS; i++) {
+        const r = simRows[i];
+        const t = i / (GENS - 1);
+        const angle = t * Math.PI * 2.75;
+        const radius = 3.9 + (r.cap / maxCap) * 2.2;
+        const y = -2.6 + (r.cap / maxCap) * 5.6;
+        const pos = new THREE.Vector3(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+        pts.push(pos);
+        nodeMeshes[i].position.copy(pos);
+      }
+
+      if (spiralTube) {
+        spiralGroup.remove(spiralTube);
+        spiralTube.geometry.dispose();
+      }
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const tubeGeo = new THREE.TubeGeometry(curve, 96, 0.035, 10, false);
+      const tubeMat = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8,
+        transparent: true,
+        opacity: 0.48
+      });
+      spiralTube = new THREE.Mesh(tubeGeo, tubeMat);
+      spiralGroup.add(spiralTube);
+    }
+
+    function updateVisualState() {
+      const cur = simRows[activeGen];
+      if (!cur) return;
+
+      // Update HUD
+      telCap.textContent = `${cur.cap.toFixed(2)}x`;
+      telGen.textContent = `G${cur.gen} / G${GENS}`;
+      telGain.textContent = `+${cur.gain.toFixed(2)}x`;
+      telVerify.textContent = `${cur.verifyRate.toFixed(1)}%`;
+      telMargin.textContent = `${cur.margin.toFixed(1)}%`;
+      scrubLabel.textContent = `Generation ${cur.gen} · 能力 ${cur.cap.toFixed(2)}x`;
+      genScrubber.value = String(activeGen);
+
+      const isRisk = cur.margin < 45;
+      const isCollapse = regime === 'collapse' && cur.gen >= 6;
+
+      if (isRisk) {
+        telState.textContent = '对齐漂移警报 (验证滞后)';
+        telState.className = 'telemetry-status st-risk';
+        ring1Mat.color.setHex(0xf87171);
+        innerMat.color.setHex(0xf59e0b);
+        innerMat.emissive.setHex(0xb91c1c);
+      } else if (isCollapse) {
+        telState.textContent = '分布坍塌 (合成数据退化)';
+        telState.className = 'telemetry-status st-warn';
+        ring1Mat.color.setHex(0xf59e0b);
+        innerMat.color.setHex(0x64748b);
+        innerMat.emissive.setHex(0x334155);
+      } else {
+        telState.textContent = '受控正反馈递归';
+        telState.className = 'telemetry-status st-safe';
+        ring1Mat.color.setHex(0x34d399);
+        innerMat.color.setHex(0x0ea5e9);
+        innerMat.emissive.setHex(0x0369a1);
+      }
+
+      // Highlight selected generation node
+      nodeMeshes.forEach((m, i) => {
+        const isSel = i === activeGen;
+        const isPast = i <= activeGen;
+        m.scale.setScalar(isSel ? 1.85 : isPast ? 1.05 : 0.65);
+        if (isSel) {
+          m.material.color.setHex(0xf59e0b);
+          m.material.emissive.setHex(0xd97706);
+          m.material.emissiveIntensity = 1.6;
+        } else if (isPast) {
+          m.material.color.setHex(isRisk ? 0xf87171 : 0x38bdf8);
+          m.material.emissive.setHex(isRisk ? 0xb91c1c : 0x0284c7);
+          m.material.emissiveIntensity = 0.8;
+        } else {
+          m.material.color.setHex(0x334155);
+          m.material.emissive.setHex(0x0f172a);
+          m.material.emissiveIntensity = 0.2;
+        }
+      });
+    }
+
+    function refreshAll() {
+      computeSimulation();
+      rebuildManifold();
+      updateVisualState();
+    }
+
+    // Raycasting for clicking 3D nodes
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      if (dist > 6) return;
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(nodeMeshes);
+      if (hits.length > 0) {
+        activeGen = hits[0].object.userData.genIndex;
+        isPlaying = false;
+        playBtn.textContent = '继续演化';
+        updateVisualState();
+      }
+    });
+
+    // UI Listeners
+    document.querySelectorAll('input[name="regime"]').forEach((r) => {
+      r.addEventListener('change', (e) => {
+        regime = e.target.value;
+        refreshAll();
+      });
+    });
+
+    alphaRange.addEventListener('input', (e) => {
+      alpha = Number(e.target.value);
+      alphaVal.textContent = alpha.toFixed(2);
+      refreshAll();
+    });
+
+    verifyRange.addEventListener('input', (e) => {
+      gamma = Number(e.target.value);
+      verifyVal.textContent = gamma.toFixed(2);
+      refreshAll();
+    });
+
+    computeSelect.addEventListener('change', (e) => {
+      computeMode = e.target.value;
+      refreshAll();
+    });
+
+    genScrubber.addEventListener('input', (e) => {
+      activeGen = Number(e.target.value);
+      isPlaying = false;
+      playBtn.textContent = '继续演化';
+      updateVisualState();
+    });
+
+    playBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      playBtn.textContent = isPlaying ? '暂停演化' : '继续演化';
+    });
+
+    toggleHudBtn.addEventListener('click', () => {
+      hudVisible = !hudVisible;
+      leftPanel.style.display = hudVisible ? 'flex' : 'none';
+      rightPanel.style.display = hudVisible ? 'flex' : 'none';
+      toggleHudBtn.textContent = hudVisible ? '隐藏面板' : '显示面板';
+    });
+
+    theoryBtn.addEventListener('click', () => theoryDrawer.classList.add('open'));
+    closeDrawerBtn.addEventListener('click', () => theoryDrawer.classList.remove('open'));
+    theoryDrawer.addEventListener('click', (e) => {
+      if (e.target === theoryDrawer) theoryDrawer.classList.remove('open');
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Animation loop
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      if (isPlaying) {
+        playTimer += dt;
+        if (playTimer > 1.15) {
+          playTimer = 0;
+          activeGen = (activeGen + 1) % GENS;
+          updateVisualState();
+        }
+      }
+
+      const cur = simRows[activeGen] || { cap: 1, margin: 80 };
+      const targetScale = 0.78 + Math.min(cur.cap / 12, 0.95);
+      innerCore.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.08);
+      outerLattice.scale.lerp(new THREE.Vector3(targetScale * 1.05, targetScale * 1.05, targetScale * 1.05), 0.08);
+
+      const spinBoost = 0.35 + (cur.cap / 14);
+      innerCore.rotation.y += dt * 0.45 * spinBoost;
+      innerCore.rotation.x += dt * 0.22 * spinBoost;
+      outerLattice.rotation.y -= dt * 0.28 * spinBoost;
+      verifierRing.rotation.z += dt * 0.42;
+      flywheelRing.rotation.z -= dt * 0.31 * spinBoost;
+
+      // Animate recursive data particles
+      const posArr = particleGeo.attributes.position.array;
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        pAngles[i] += dt * pSpeeds[i] * (0.6 + cur.cap * 0.06);
+        const wobble = Math.sin(elapsed * 1.5 + i) * 0.15;
+        const r = pRadii[i] + wobble;
+        posArr[i * 3] = Math.cos(pAngles[i]) * r;
+        posArr[i * 3 + 1] = pHeights[i] + Math.sin(pAngles[i] * 2) * 0.35;
+        posArr[i * 3 + 2] = Math.sin(pAngles[i]) * r;
+      }
+      particleGeo.attributes.position.needsUpdate = true;
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    refreshAll();
+    animate();
   </script>
 </body>
 </html>
